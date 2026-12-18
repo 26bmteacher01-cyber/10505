@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>우리 학교 알리미</title>
+  <style>
+    :root {
+      --p: #7867e8;
+      --ink: #29334d;
+      --muted: #77819a;
+      --line: #e9eaf3;
+      --bg: #f7f8ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, "Noto Sans KR", sans-serif;
+    }
+    /* 모든 버튼이 모바일/미리보기 환경에서도 확실히 클릭되도록 설정 */
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    header {
+      background: linear-gradient(120deg, #8b7cf0, #70b9f5);
+      color: white;
+      padding: 24px 17px 29px;
+      border-radius: 0 0 27px 27px;
+    }
+    .wrap, main { max-width: 960px; margin: auto; }
+    .wrap { padding: 0 16px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .brand { font-size: 24px; font-weight: 900; }
+    .today { font-size: 12px; }
+    header p { font-size: 14px; margin: 9px 0 0; }
+    main { padding: 16px 16px 40px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat, .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 5px 18px #3948790b;
+    }
+    .stat { padding: 14px; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .stat b { display: block; font-size: 23px; margin-top: 5px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow: auto;
+      margin: 18px 0 14px;
+    }
+    .tab {
+      border: 0;
+      border-radius: 12px;
+      background: #eceeff;
+      color: #5d5b83;
+      padding: 11px 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--p); color: white; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card { padding: 17px; margin-bottom: 14px; }
+    h2 { font-size: 18px; margin: 0 0 13px; }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 10px 0 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #e1e4ef;
+      border-radius: 10px;
+      font: inherit;
+      color: var(--ink);
+      background: white;
+    }
+    textarea { min-height: 75px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .primary {
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 15px;
+      background: var(--p);
+      color: white;
+      font-weight: 800;
+      margin-top: 12px;
+      width: 100%;
+      font-size: 14px;
+    }
+    .primary:active { opacity: 0.85; }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 9px;
+      margin: 8px 0;
+    }
+    .item strong { font-size: 14px; }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 20px;
+      padding: 5px 8px;
+      background: #f0efff;
+      color: #6759ce;
+      white-space: nowrap;
+    }
+    .pink { background: #fff0f4; color: #d65c80; }
+    .mint { background: #e8faf5; color: #239b7d; }
+    .yellow { background: #fff7df; color: #a47a18; }
+    .del {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      background: #fff0f3;
+      color: #c34e70;
+      font-weight: 700;
+    }
+    .empty {
+      padding: 20px;
+      text-align: center;
+      color: #969db0;
+      background: #fafaff;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .monthbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .monthbar button {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 12px;
+      background: #f0efff;
+      color: #6759ce;
+      font-weight: 700;
+    }
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .dayname {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 5px;
+    }
+    .date {
+      min-height: 68px;
+      border: 1px solid #edf0f7;
+      border-radius: 9px;
+      padding: 5px;
+      background: white;
+      font-size: 12px;
+      overflow: hidden;
+      min-width: 0;
+      text-align: left;
+      color: var(--ink);
+    }
+    .date.other { opacity: 0.35; }
+    .date.today { border: 2px solid var(--p); }
+    .date.selected { background: #f0efff; border: 2px solid #8b7cf0; }
+    .date small {
+      display: block;
+      font-size: 9px;
+      color: #68718b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff8eae;
+      margin-right: 3px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 8px 0 0;
+      font-weight: 600;
+    }
+    .hint.ok { color: #239b7d; }
+    .hint.err { color: #d65c80; }
+    footer {
+      text-align: center;
+      color: #9aa2b5;
+      font-size: 11px;
+      padding: 16px;
+    }
+    @media(max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+      .date { min-height: 56px; }
+      .stat { padding: 11px; }
+      .stat b { font-size: 19px; }
+      .brand { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">🌈 우리 학교 알리미</div>
+        <div class="today" id="todayText"></div>
+      </div>
+      <p>학교 일정도, 수행평가 점수도 한곳에서 간편하게!</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats">
+      <div class="stat"><span>📌 등록한 일정</span><b id="eventCount">0개</b></div>
+      <div class="stat"><span>📝 수행평가 일정</span><b id="taskCount">0개</b></div>
+      <div class="stat"><span>⭐ 기록한 점수</span><b id="scoreCount">0개</b></div>
+    </div>
+
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="home">🏠 홈</button>
+      <button type="button" class="tab" data-tab="calendar">🗓️ 달력</button>
+      <button type="button" class="tab" data-tab="schedule">📚 일정 등록</button>
+      <button type="button" class="tab" data-tab="scores">🏅 점수 등록</button>
+    </nav>
+
+    <!-- 홈 패널 -->
+    <section id="home" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>✨ 다가오는 일정</h2>
+          <div id="upcoming"></div>
+        </div>
+        <div class="card">
+          <h2>💡 이렇게 사용해요</h2>
+          <p style="font-size:13px;line-height:1.9;color:#69748e;margin:0">
+            ① <b>일정 등록</b>에서 학교 행사와 수행평가 날짜를 등록해요.<br>
+            ② <b>점수 등록</b>에서 과목별 점수를 기록해요.<br>
+            ③ <b>달력</b>에서 날짜를 누르면 그날의 일정과 메모를 볼 수 있어요.<br><br>
+            등록한 내용은 브라우저에 자동 저장돼요.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 달력 패널 -->
+    <section id="calendar" class="panel">
+      <div class="card">
+        <div class="monthbar">
+          <button type="button" id="prev">← 이전</button>
+          <h2 id="monthTitle" style="margin:0"></h2>
+          <button type="button" id="next">다음 →</button>
+        </div>
+        <div class="calendar" id="calendarGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="dayTitle">선택한 날짜</h2>
+        <div id="dayList"></div>
+
+        <label for="dayMemo" style="margin-top:16px">📝 이 날짜의 간단한 메모</label>
+        <p class="hint" style="margin:0 0 8px;font-weight:400">예: 준비물 챙기기, 숙제 제출하기, 내일 체육복 가져오기 등 자유롭게 적어 보세요.</p>
+        <textarea id="dayMemo" placeholder="선택한 날짜에 기억할 내용을 적어 보세요."></textarea>
+        <button type="button" class="primary" id="saveMemo">💾 이 날짜 메모 저장하기</button>
+        <div id="memoStatus" class="hint" aria-live="polite"></div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <h2>➕ 선택한 날짜에 일정 바로 등록</h2>
+        <div id="quickEventBox">
+          <label for="quickName">일정 이름</label>
+          <input id="quickName" type="text" placeholder="예: 수학 수행평가">
+          <div class="row">
+            <div>
+              <label for="quickType">종류</label>
+              <select id="quickType">
+                <option>수행평가</option>
+                <option>시험</option>
+                <option>학교 행사</option>
+                <option>체험학습</option>
+                <option>방학</option>
+                <option>급식</option>
+                <option>공휴일</option>
+                <option>기타</option>
+              </select>
+            </div>
+            <div>
+              <label for="quickSubject">과목 (선택)</label>
+              <input id="quickSubject" type="text" placeholder="예: 수학">
+            </div>
+          </div>
+          <button type="button" class="primary" id="btnQuickAdd">선택한 날짜에 일정 등록</button>
+          <div id="quickStatus" class="hint" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 일정 등록 패널 -->
+    <section id="schedule" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>➕ 학교 일정 등록하기</h2>
+          <div id="eventBox">
+            <label for="eventName">일정 이름</label>
+            <input id="eventName" type="text" placeholder="예: 과학 수행평가">
+            <div class="row">
+              <div>
+                <label for="eventDate">날짜</label>
+                <input id="eventDate" type="date">
+              </div>
+              <div>
+                <label for="eventType">종류</label>
+                <select id="eventType">
+                  <option>수행평가</option>
+                  <option>시험</option>
+                  <option>학교 행사</option>
+                  <option>체험학습</option>
+                  <option>방학</option>
+                  <option>급식</option>
+                  <option>공휴일</option>
+                  <option>기타</option>
+                </select>
+              </div>
+            </div>
+            <label for="eventSubject">과목 (선택)</label>
+            <input id="eventSubject" type="text" placeholder="예: 국어">
+            <label for="eventMemo">메모 / 준비물 (선택)</label>
+            <textarea id="eventMemo" placeholder="평가 범위나 준비물을 적어 보세요."></textarea>
+            <button type="button" class="primary" id="btnAddEvent">💾 일정 등록하기</button>
+            <div id="eventStatus" class="hint" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📋 등록한 학교 일정</h2>
+          <div id="allEvents"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 점수 등록 패널 -->
+    <section id="scores" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>➕ 수행평가 점수 등록하기</h2>
+          <div id="scoreBox">
+            <label for="scoreSubject">과목</label>
+            <select id="scoreSubject">
+              <option>국어</option>
+              <option>영어</option>
+              <option>수학</option>
+              <option>사회</option>
+              <option>과학</option>
+              <option>도덕</option>
+              <option>기술·가정</option>
+              <option>체육</option>
+              <option>음악</option>
+              <option>미술</option>
+              <option>기타</option>
+            </select>
+            <label for="scoreName">수행평가 이름</label>
+            <input id="scoreName" type="text" placeholder="예: 영어 말하기 평가">
+            <div class="row">
+              <div>
+                <label for="scoreValue">받은 점수</label>
+                <input id="scoreValue" type="number" min="0" step="any" placeholder="예: 18">
+              </div>
+              <div>
+                <label for="scoreMax">만점</label>
+                <input id="scoreMax" type="number" min="1" step="any" value="20">
+              </div>
+            </div>
+            <label for="scoreDate">평가 날짜</label>
+            <input id="scoreDate" type="date">
+            <label for="scoreMemo">메모 (선택)</label>
+            <textarea id="scoreMemo" placeholder="선생님 피드백이나 다음에 보완할 점"></textarea>
+            <button type="button" class="primary" id="btnAddScore">💾 점수 등록하기</button>
+            <div id="scoreStatus" class="hint" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📚 과목별 점수 기록</h2>
+          <div id="scoreList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>🌷 우리 학교 알리미 · 입력한 내용은 현재 브라우저에 저장됩니다.</footer>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const today = new Date();
+      const keyDate = (d) => [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, '0'),
+        String(d.getDate()).padStart(2, '0')
+      ].join('-');
+      const todayKey = keyDate(today);
+
+      function read(k, fallback) {
+        try {
+          const x = localStorage.getItem(k);
+          return x ? JSON.parse(x) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      let events = read('schoolEventsFixed3', []);
+      let scores = read('schoolScoresFixed3', []);
+      let notes = read('schoolDayNotesFixed3', {});
+      let year = today.getFullYear();
+      let month = today.getMonth();
+      let selected = todayKey;
+
+      const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[c]));
+      }
+
+      let storageBlocked = false;
+      function store(k, v) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+          return true;
+        } catch (e) {
+          storageBlocked = true;
+          return true;
+        }
+      }
+
+      function setMsg(el, text, isErr) {
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'hint ' + (isErr ? 'err' : 'ok');
+      }
+
+      function badge(t) {
+        return t === '수행평가' ? 'pink' : t === '시험' ? 'yellow' : t === '급식' ? 'mint' : '';
+      }
+
+      function eventHTML(e) {
+        return `<div class="item">
+          <div style="min-width:0">
+            <strong>${esc(e.name)}</strong>
+            <div class="meta">${esc(e.date)} · ${esc(e.type)}${e.subject ? ' · ' + esc(e.subject) : ''}${e.memo ? '<br>' + esc(e.memo) : ''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+            <span class="badge ${badge(e.type)}">${esc(e.type)}</span>
+            <button type="button" class="del" data-ev="${esc(e.id)}">삭제</button>
+          </div>
+        </div>`;
+      }
+
+      function scoreHTML(s) {
+        return `<div class="item">
+          <div style="min-width:0">
+            <strong>${esc(s.subject)} · ${esc(s.name)}</strong>
+            <div class="meta">${esc(s.date)}${s.memo ? '<br>' + esc(s.memo) : ''}</div>
+          </div>
+          <div style="text-align:right;white-space:nowrap">
+            <b style="color:var(--p);font-size:18px">${esc(s.value)}/${esc(s.max)}</b><br>
+            <button type="button" class="del" data-sc="${esc(s.id)}">삭제</button>
+          </div>
+        </div>`;
+      }
+
+      function render() {
+        $('eventCount').textContent = events.length + '개';
+        $('taskCount').textContent = events.filter((e) => e.type === '수행평가').length + '개';
+        $('scoreCount').textContent = scores.length + '개';
+
+        const up = events
+          .filter((e) => e.date >= todayKey)
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .slice(0, 6);
+
+        $('upcoming').innerHTML = up.length
+          ? up.map(eventHTML).join('')
+          : '<div class="empty">아직 등록한 일정이 없어요.<br>일정 등록에서 새 일정을 추가해 보세요!</div>';
+
+        $('allEvents').innerHTML = events.length
+          ? events.slice().sort((a, b) => a.date.localeCompare(b.date)).map(eventHTML).join('')
+          : '<div class="empty">등록한 일정이 없어요.</div>';
+
+        $('scoreList').innerHTML = scores.length
+          ? scores.slice().sort((a, b) => b.date.localeCompare(a.date)).map(scoreHTML).join('')
+          : '<div class="empty">아직 점수를 기록하지 않았어요.</div>';
+
+        calendarRender();
+      }
+
+      function calendarRender() {
+        $('monthTitle').textContent = year + '년 ' + (month + 1) + '월';
+        const first = new Date(year, month, 1);
+        const start = new Date(year, month, 1 - first.getDay());
+        let out = ['일', '월', '화', '수', '목', '금', '토']
+          .map((x) => '<div class="dayname">' + x + '</div>')
+          .join('');
+
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(start);
+          d.setDate(start.getDate() + i);
+          const k = keyDate(d);
+          const list = events.filter((e) => e.date === k);
+          out += `<button type="button" class="date ${d.getMonth() !== month ? 'other' : ''} ${k === todayKey ? 'today' : ''} ${k === selected ? 'selected' : ''}" data-date="${k}">
+            <b>${d.getDate()}</b>
+            ${list.slice(0, 2).map((e) => `<small><i class="dot"></i>${esc(e.name)}</small>`).join('')}
+            ${list.length > 2 ? `<small>+${list.length - 2}개</small>` : ''}
+            ${notes[k] ? '<small>✎ 메모 있음</small>' : ''}
+          </button>`;
+        }
+        $('calendarGrid').innerHTML = out;
+        showDay();
+      }
+
+      function showDay() {
+        $('dayTitle').textContent = selected + ' 일정';
+        const list = events.filter((e) => e.date === selected);
+        $('dayList').innerHTML = list.length
+          ? list.map(eventHTML).join('')
+          : '<div class="empty">이 날짜에 등록된 일정이 없어요.</div>';
+        $('dayMemo').value = notes[selected] || '';
+      }
+
+      function addEvent(name, date, type, subject, memo, statusEl) {
+        if (!name || !name.trim()) {
+          setMsg(statusEl, '일정 이름을 입력해 주세요.', true);
+          return false;
+        }
+        const safeDate = date || todayKey;
+        const item = {
+          id: makeId(),
+          name: name.trim(),
+          date: safeDate,
+          type: type || '기타',
+          subject: (subject || '').trim(),
+          memo: (memo || '').trim()
+        };
+        events.push(item);
+        store('schoolEventsFixed3', events);
+        render();
+        return true;
+      }
+
+      // 1. 일정 등록 버튼 클릭 처리 (form submit 대신 직접 click 이벤트로 확실하게 동작)
+      function handleAddEvent() {
+        const statusEl = $('eventStatus');
+        const ok = addEvent(
+          $('eventName').value,
+          $('eventDate').value,
+          $('eventType').value,
+          $('eventSubject').value,
+          $('eventMemo').value,
+          statusEl
+        );
+        if (ok) {
+          $('eventName').value = '';
+          $('eventSubject').value = '';
+          $('eventMemo').value = '';
+          $('eventDate').value = todayKey;
+          setMsg(
+            statusEl,
+            storageBlocked
+              ? '일정이 화면에 등록됐어요! (현재 환경에서는 새로고침 시 초기화될 수 있어요)'
+              : '일정이 정상적으로 등록됐어요!',
+            false
+          );
+        }
+      }
+      $('btnAddEvent').addEventListener('click', handleAddEvent);
+
+      // 2. 달력 내 빠른 일정 등록 버튼 클릭 처리
+      function handleQuickAdd() {
+        const statusEl = $('quickStatus');
+        const ok = addEvent(
+          $('quickName').value,
+          selected,
+          $('quickType').value,
+          $('quickSubject').value,
+          '',
+          statusEl
+        );
+        if (ok) {
+          $('quickName').value = '';
+          $('quickSubject').value = '';
+          setMsg(statusEl, '선택한 날짜(' + selected + ')에 일정이 등록됐어요!', false);
+        }
+      }
+      $('btnQuickAdd').addEventListener('click', handleQuickAdd);
+
+      // 3. 점수 등록 버튼 클릭 처리
+      function handleAddScore() {
+        const statusEl = $('scoreStatus');
+        const name = $('scoreName').value.trim();
+        const rawV = $('scoreValue').value.trim();
+        const rawM = $('scoreMax').value.trim();
+
+        if (!name) {
+          setMsg(statusEl, '수행평가 이름을 입력해 주세요.', true);
+          return;
+        }
+        if (rawV === '' || rawM === '') {
+          setMsg(statusEl, '받은 점수와 만점을 입력해 주세요.', true);
+          return;
+        }
+
+        const v = Number(rawV);
+        const m = Number(rawM);
+        if (!Number.isFinite(v) || !Number.isFinite(m) || m <= 0 || v < 0 || v > m) {
+          setMsg(statusEl, '받은 점수는 0점부터 만점(' + (m > 0 ? m : '만점') + ') 사이로 입력해 주세요.', true);
+          return;
+        }
+
+        const item = {
+          id: makeId(),
+          subject: $('scoreSubject').value,
+          name: name,
+          value: v,
+          max: m,
+          date: $('scoreDate').value || todayKey,
+          memo: $('scoreMemo').value.trim()
+        };
+        scores.push(item);
+        store('schoolScoresFixed3', scores);
+        render();
+
+        $('scoreName').value = '';
+        $('scoreValue').value = '';
+        $('scoreMax').value = '20';
+        $('scoreMemo').value = '';
+        $('scoreDate').value = todayKey;
+
+        setMsg(
+          statusEl,
+          storageBlocked
+            ? '점수가 화면에 등록됐어요! (현재 환경에서는 새로고침 시 초기화될 수 있어요)'
+            : '점수가 정상적으로 등록됐어요!',
+          false
+        );
+      }
+      $('btnAddScore').addEventListener('click', handleAddScore);
+
+      // 4. 메모 저장 버튼
+      $('saveMemo').addEventListener('click', () => {
+        const v = $('dayMemo').value.trim();
+        if (v) notes[selected] = v;
+        else delete notes[selected];
+        store('schoolDayNotesFixed3', notes);
+        setMsg(
+          $('memoStatus'),
+          storageBlocked
+            ? '메모가 화면에 저장됐어요!'
+            : '메모가 저장됐어요!',
+          false
+        );
+        calendarRender();
+      });
+
+      // 5. 달력 날짜 선택 및 이전/다음 달 버튼
+      $('calendarGrid').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-date]');
+        if (!b) return;
+        selected = b.dataset.date;
+        const a = selected.split('-').map(Number);
+        year = a[0];
+        month = a[1] - 1;
+        $('memoStatus').textContent = '';
+        $('quickStatus').textContent = '';
+        calendarRender();
+      });
+
+      $('prev').addEventListener('click', () => {
+        month--;
+        if (month < 0) { month = 11; year--; }
+        calendarRender();
+      });
+
+      $('next').addEventListener('click', () => {
+        month++;
+        if (month > 11) { month = 0; year++; }
+        calendarRender();
+      });
+
+      // 6. 삭제 버튼 및 탭 전환 (이벤트 위임으로 어떤 상황에서도 클릭 보장)
+      document.addEventListener('click', (e) => {
+        const tabBtn = e.target.closest('.tab');
+        if (tabBtn) {
+          document.querySelectorAll('.tab, .panel').forEach((x) => x.classList.remove('active'));
+          tabBtn.classList.add('active');
+          const targetPanel = $(tabBtn.dataset.tab);
+          if (targetPanel) targetPanel.classList.add('active');
+          return;
+        }
+
+        const evDel = e.target.closest('[data-ev]');
+        if (evDel) {
+          events = events.filter((x) => String(x.id) !== evDel.dataset.ev);
+          store('schoolEventsFixed3', events);
+          render();
+          return;
+        }
+
+        const scDel = e.target.closest('[data-sc]');
+        if (scDel) {
+          scores = scores.filter((x) => String(x.id) !== scDel.dataset.sc);
+          store('schoolScoresFixed3', scores);
+          render();
+          return;
+        }
+      });
+
+      // 초기값 세팅 및 첫 렌더링
+      $('todayText').textContent = today.toLocaleDateString('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long'
+      });
+      $('eventDate').value = todayKey;
+      $('scoreDate').value = todayKey;
+      render();
+    })();
+  </script>
+</body>
+</html>
